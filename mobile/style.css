@@ -1,0 +1,63 @@
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: #14202e; color: #cfd8e3; font-family: system-ui, sans-serif; }
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+#game {
+  width: min(100vw, calc((100vh - 40px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: #000; border-radius: 10px; box-shadow: 0 8px 30px #0008;
+}
+#hint { font-size: 13px; opacity: .8; text-align: center; padding: 0 10px; }
+
+/* ===== Mode sentuh / mobile ===== */
+html.touch, html.touch body { position: fixed; inset: 0; width: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html.touch body { gap: 0; }
+html.touch #hint { display: none; }
+html.touch #game { width: min(100vw, calc(100dvh * 16 / 9)); max-height: 100dvh; border-radius: 0; box-shadow: none; touch-action: none; }
+
+#tc, #tc-full, #rotate, #loading { display: none; }
+html.touch #tc { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .15s; }
+html.touch #tc.on { opacity: 1; }
+#tc { --big: clamp(64px, 22.5vmin, 98px); --mid: clamp(50px, 16vmin, 70px); --sm: clamp(38px, 11.8vmin, 52px); --pad: clamp(10px, 2.5vmin, 18px); }
+#tc .tb { pointer-events: auto; position: absolute; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,.55);
+  background: rgba(20,32,46,.42); color: #fff; font: 700 clamp(20px, 6.5vmin, 32px) system-ui, sans-serif; border-radius: 50%; touch-action: none; user-select: none;
+  -webkit-user-select: none; backdrop-filter: blur(2px); }
+#tc .tb.on { background: rgba(125,194,65,.65); border-color: #fff; }
+#tc .tb.small { width: var(--sm); height: var(--sm); font-size: clamp(13px, 4vmin, 17px); }
+#tc .tb.mid { width: var(--mid); height: var(--mid); }
+#tc .tb.big { width: var(--big); height: var(--big); }
+#tc #tc-pause { position: fixed; border-radius: 10px; opacity: .01; width: 52px; height: 36px; }
+/* d-pad kiri */
+#tc-dpad { position: absolute; left: calc(env(safe-area-inset-left) + var(--pad)); bottom: calc(env(safe-area-inset-bottom) + var(--pad)); width: calc(var(--big) * 2.25); height: calc(var(--big) * 1.04); pointer-events: auto; touch-action: none; }
+#tc-dpad .dir { position: absolute; top: 0; width: 50%; height: 100%; border-radius: 999px; }
+#tc-left { left: 0; } #tc-right { right: 0; }
+#tc-down { left: calc(env(safe-area-inset-left) + var(--pad) + var(--big) * 0.95); bottom: calc(env(safe-area-inset-bottom) + var(--pad) + var(--big) * 1.04 + 12px); }
+/* tombol kanan */
+#tc-right-pad { position: absolute; right: calc(env(safe-area-inset-right) + var(--pad)); bottom: calc(env(safe-area-inset-bottom) + var(--pad)); width: 1px; height: 1px; pointer-events: none; }
+#tc-jump { right: 0; bottom: 0; background: rgba(125,194,65,.38) !important; }
+#tc-fire { right: calc(var(--big) + 12px); bottom: 0; background: rgba(224,69,58,.38); }
+#tc-fire.on { background: rgba(224,69,58,.75); }
+#tc-fire b { font-weight: 400; pointer-events: none; }
+#tc-aim { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #000a; left: 50%; top: 50%; margin: -7px 0 0 -7px; opacity: 0; pointer-events: none; }
+#tc-fire.on #tc-aim { opacity: .95; }
+#tc-bomb { right: calc((var(--big) - var(--mid)) / 2); bottom: calc(var(--big) + 12px); }
+#tc-weapon { right: calc(var(--big) + 12px + (var(--big) - var(--sm)) / 2); bottom: calc(var(--big) + 12px); }
+
+/* tombol layar penuh */
+html.touch #tc-full { display: flex; position: fixed; z-index: 6; top: calc(env(safe-area-inset-top) + 6px); left: calc(env(safe-area-inset-left) + 6px); width: 38px; height: 38px; align-items: center; justify-content: center;
+  border: 2px solid rgba(255,255,255,.5); background: rgba(20,32,46,.5); color: #fff; font-size: 18px; border-radius: 10px; }
+html.touch.fs #tc-full, html.touch.playing #tc-full { display: none; }
+
+/* layar pemberitahuan putar HP */
+html.touch #rotate { position: fixed; inset: 0; z-index: 20; background: #14202e; color: #fff; text-align: center; align-items: center; justify-content: center; line-height: 1.6; padding: 20px; }
+html.touch #rotate .ph { font-size: 64px; display: inline-block; animation: rot 1.8s ease-in-out infinite; }
+@keyframes rot { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { html.touch #rotate { display: flex; } }
+
+/* layar memuat */
+#loading { position: fixed; inset: 0; z-index: 15; background: #14202e; color: #fff; align-items: center; justify-content: center; text-align: center; display: flex; }
+#loading.done { display: none; }
+#loading .bar { width: 220px; height: 10px; border-radius: 5px; background: #2b3f57; margin: 12px auto 6px; overflow: hidden; }
+#loading .bar i { display: block; height: 100%; width: 0; background: #7dc241; transition: width .2s; }
+#loading small { opacity: .7; }
+#tc:not(.on) .tb, #tc:not(.on) #tc-dpad { pointer-events: none; }

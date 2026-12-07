@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#14202e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Wild Run">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" href="icon-192.png">
+  <title>Wild Run: Trap &amp; Blast</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // deteksi layar sentuh (uji di desktop: index.html?touch=1)
+    window.IS_TOUCH = /[?&]touch=1/.test(location.search) || matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches;
+    if (window.IS_TOUCH) document.documentElement.classList.add('touch');
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <p id="hint">A/D atau ←/→ jalan · Spasi / W / ↑ lompat · S / ↓ turun dari platform tipis · Mouse bidik, klik kiri tembak · E pasang bom · Esc jeda · R ulang stage · H hitbox</p>
+
+  <!-- Kontrol sentuh (hanya tampil di layar sentuh saat bermain) -->
+  <div id="tc" aria-hidden="true">
+    <button id="tc-pause" class="tb small" aria-label="Jeda">❚❚</button>
+    <div id="tc-dpad">
+      <div id="tc-left" class="tb dir">◀</div>
+      <div id="tc-right" class="tb dir">▶</div>
+    </div>
+    <button id="tc-down" class="tb small" aria-label="Turun">▼</button>
+    <div id="tc-right-pad">
+      <button id="tc-weapon" class="tb small" aria-label="Ganti senjata">🔫⇄</button>
+      <button id="tc-bomb" class="tb mid" aria-label="Pasang bom">💣</button>
+      <div id="tc-fire" class="tb big" aria-label="Tembak"><span id="tc-aim"></span><b>🔫</b></div>
+      <button id="tc-jump" class="tb big jump" aria-label="Lompat">⤒</button>
+    </div>
+  </div>
+  <button id="tc-full" aria-label="Layar penuh">⛶</button>
+
+  <div id="rotate"><div><div class="ph">📱</div><p>Putar ponsel ke mode <b>landscape</b><br>(menyamping) untuk bermain</p></div></div>
+  <div id="loading"><div><p>Memuat Wild Run…</p><div class="bar"><i id="loadbar"></i></div><small id="loadpct">0%</small></div></div>
+
+  <script src="game.js"></script>
+  <script src="mobile.js"></script>
+</body>
+</html>

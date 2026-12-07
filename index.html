@@ -1,14 +1,120 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wild Run: Trap &amp; Blast</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#bfe4f8">
+<title>Wild Run: Trap & Blast</title>
+<style>
+  :root {
+    --sky-top: #bfe4f8;
+    --sky-bottom: #f4fbe6;
+    --hill-far: #8cc95e;
+    --hill-near: #5fa83d;
+    --wood: #b3722f;
+    --wood-light: #cf9248;
+    --wood-dark: #5a3410;
+    --cream: #fff3d6;
+    --sun: #ffd23f;
+    --ink: #2b1d10;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(var(--sky-top) 0%, var(--sky-bottom) 70%);
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    position: relative; overflow-x: hidden;
+  }
+  /* bukit di dasar halaman, sama dengan layar awal game */
+  body::before, body::after {
+    content: ""; position: fixed; left: -10vw; right: -10vw; z-index: 0; pointer-events: none;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+  body::before { bottom: 0; height: 26vh; background: var(--hill-far); transform: translateX(-12vw); width: 90vw; }
+  body::after  { bottom: -6vh; height: 24vh; background: var(--hill-near); left: 22vw; right: -20vw; }
+
+  main { position: relative; z-index: 1; width: 100%; max-width: 760px; text-align: center; }
+  h1 { margin: 0; }
+  .logo { display: block; width: min(400px, 78vw); height: auto; margin: 0 auto; }
+  .logo-fallback { font-size: 2.4rem; font-weight: 800; }
+  .lead { margin: 14px 0 26px; font-size: 1.1rem; }
+
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .choice {
+    position: relative; display: block; text-align: left; text-decoration: none; color: var(--cream);
+    padding: 22px 22px 20px; border: 4px solid var(--wood-dark); border-radius: 14px;
+    background: linear-gradient(var(--wood-light), var(--wood));
+    box-shadow: 0 7px 0 var(--wood-dark);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .choice:hover { transform: translateY(3px); box-shadow: 0 4px 0 var(--wood-dark); }
+  .choice:active { transform: translateY(7px); box-shadow: 0 0 0 var(--wood-dark); }
+  .choice:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+  .choice svg { width: 52px; height: 52px; display: block; margin-bottom: 10px; }
+  .choice strong { display: block; font-size: 1.55rem; line-height: 1.15; text-shadow: 0 2px 0 var(--wood-dark); }
+  .choice span.how { display: block; margin-top: 6px; font-size: 1rem; line-height: 1.4; }
+  .badge {
+    display: none; position: absolute; top: -14px; right: 14px; padding: 4px 12px;
+    background: var(--sun); color: var(--ink); border: 3px solid var(--wood-dark); border-radius: 999px;
+    font-size: .85rem; font-weight: 700;
+  }
+  .rec .badge { display: inline-block; }
+
+  footer { position: relative; z-index: 1; margin-top: 30px; font-size: .9rem; color: #1f3d12; }
+
+  @media (max-width: 640px) {
+    .choices { grid-template-columns: 1fr; gap: 24px; }
+  }
+  /* HP posisi landscape: kartu tetap berdampingan dan lebih ringkas */
+  @media (max-height: 480px) and (min-width: 560px) {
+    .logo { width: 190px; }
+    .lead { margin: 6px 0 14px; font-size: 1rem; }
+    .choices { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .choice { padding: 12px 16px; }
+    .choice svg { width: 34px; height: 34px; margin-bottom: 4px; }
+    .choice strong { font-size: 1.25rem; }
+    .choice span.how { font-size: .9rem; }
+    footer { margin-top: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .choice { transition: none; } }
+</style>
 </head>
 <body>
-  <canvas id="game"></canvas>
-  <p id="hint">A/D atau ←/→ jalan · Spasi / W / ↑ lompat · S / ↓ turun dari platform tipis · H hitbox · Esc jeda · R ulang</p>
-  <script src="game.js"></script>
+<main>
+  <h1>
+    <img class="logo" src="web/assets_game/ui/title.png" alt="Wild Run: Trap & Blast"
+         onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-fallback',textContent:'Wild Run: Trap & Blast'}))">
+  </h1>
+  <p class="lead">Pilih versi yang sesuai dengan perangkatmu.</p>
+
+  <div class="choices">
+    <a class="choice" id="web" href="web/">
+      <span class="badge">Cocok untuk perangkatmu</span>
+      <svg viewBox="0 0 64 64" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="10" y="12" width="44" height="30" rx="3"/><path d="M4 50h56M26 50l2-8h8l2 8"/>
+      </svg>
+      <strong>Versi Web</strong>
+      <span class="how">Laptop atau PC.<br>Main dengan keyboard dan mouse.</span>
+    </a>
+    <a class="choice" id="mobile" href="mobile/">
+      <span class="badge">Cocok untuk perangkatmu</span>
+      <svg viewBox="0 0 64 64" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="6" y="16" width="52" height="32" rx="5"/><path d="M52 28v8"/><circle cx="14" cy="32" r="1.5" fill="#fff3d6"/>
+      </svg>
+      <strong>Versi Mobile</strong>
+      <span class="how">HP dengan layar sentuh.<br>Putar HP ke posisi landscape.</span>
+    </a>
+  </div>
+</main>
+<footer>ERIWA Tim, Politeknik Negeri Media Kreatif, 2026</footer>
+<script>
+  // tandai versi yang cocok: layar sentuh -> mobile, selain itu -> web
+  var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  document.getElementById(touch ? 'mobile' : 'web').classList.add('rec');
+</script>
 </body>
 </html>
